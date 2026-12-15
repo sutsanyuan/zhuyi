@@ -5,6 +5,7 @@ import type { ShoppingItem } from "@/lib/types";
 
 type Props = { item: ShoppingItem };
 
+// 採買清單的一列：可以勾選
 export function ShopItem({ item }: Props) {
     // done：有沒有買到；setDone：用來改 done 的函式
     const [done, setDone] = useState(false);

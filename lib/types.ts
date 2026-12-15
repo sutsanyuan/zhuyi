@@ -1,6 +1,10 @@
+// 四個煮飯日：週日、一、二、四
 export type DayKey = "sun" | "mon" | "tue" | "thu";
+// 份量：四人份、兩人份、不煮
 export type Portion = "four" | "two" | "off";
+// 食材分類（採買清單照這個分組）
 export type Group = "肉類・海鮮" | "蔬菜" | "菇類" | "豆類與蛋" | "乾貨與調味料" | "其他";
+// 一樣食材
 export type Ingredient = {
     name: string;
     qty: number | string;
@@ -8,6 +12,7 @@ export type Ingredient = {
     group: Group;
     freeze: boolean;
 };
+// 菜單上的一道菜
 export type Dish = {
     id: string;
     name: string;
@@ -17,11 +22,13 @@ export type Dish = {
     ingredients: Ingredient[];
     note?: string;
 };
+// 菜單上的一天
 export type Day = {
     key: DayKey;
     portion: Portion;
     dishes: Dish[];
 };
+// 一週菜單
 export type Week = {
     id: string;
     start: string;
@@ -39,6 +46,7 @@ export type ShoppingItem = {
 };
 
 // ── 第 9 課：料理資料庫 ──
+// 四季（料理有標當季的話，排菜時會用到）
 export type Season = "春" | "夏" | "秋" | "冬";
 
 // 資料庫裡的一道料理（對應 Supabase 的 recipes 表）

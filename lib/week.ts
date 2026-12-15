@@ -29,8 +29,9 @@ export function homeWeekStart(date: Date = new Date()): string {
     return addDays(today, -wd);
 }
 
-// 某一天的日期，例如 dayDate("2026-11-29", "thu") → "12/3"
 const DAY_OFFSET = { sun: 0, mon: 1, tue: 2, thu: 4 } as const;
+
+// 某一天的日期，例如 dayDate("2026-11-29", "thu") → "12/3"
 export function dayDate(start: string, key: keyof typeof DAY_OFFSET): string {
     const [, m, d] = addDays(start, DAY_OFFSET[key]).split("-");
     return `${Number(m)}/${Number(d)}`;

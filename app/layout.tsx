@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     description: "每週備餐：四天晚餐和隔天便當，一次排好。",
 };
 
+// 所有頁面共用的外框：字體、底部分頁
 export default function RootLayout({
     children,
 }: Readonly<{

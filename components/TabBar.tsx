@@ -12,6 +12,7 @@ const TABS = [
     { href: "/settings", label: "Setting", icon: "M7.5 11h11M23.5 11h3M7.5 23h3M15.5 23h11M21 8.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M13 20.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5" },
 ];
 
+// 底部五個分頁；登入頁不顯示
 export function TabBar() {
     const pathname = usePathname();
     if (pathname.startsWith("/login")) return null; // 登入頁不顯示

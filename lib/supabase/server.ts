@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+// 伺服器用的 Supabase 連線（Server 元件、Server Action 用）
 export async function createClient() {
     const cookieStore = await cookies();
 

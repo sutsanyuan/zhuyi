@@ -5,6 +5,7 @@ import { dayDate, homeWeekStart, weekLabel, weekRange } from "@/lib/week";
 import { loadWeek } from "@/lib/weeks";
 import { redirect } from "next/navigation";
 
+// Menu 主頁：沒菜單顯示 Create，有菜單顯示四張 DayCard
 export default async function Home() {
     const start = homeWeekStart();
     const week = await loadWeek(start);

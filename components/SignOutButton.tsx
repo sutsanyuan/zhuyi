@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+// 登出按鈕
 export function SignOutButton() {
     const router = useRouter();
     async function signOut() {
