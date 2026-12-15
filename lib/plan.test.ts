@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isAllowed, planFromRecipes } from "@/lib/plan";
-import type { PlanRules, Recipe } from "@/lib/types";
+import { isAllowed, planFromRecipes, suggestSwaps } from "@/lib/plan";
+import type { Day, Dish, PlanRules, Recipe } from "@/lib/types";
 
 // 做一道測試用的料理；只想改某個欄位時，用 overrides 蓋掉
 function makeRecipe(overrides: Partial<Recipe> = {}): Recipe {
@@ -106,5 +106,50 @@ describe("planFromRecipes", () => {
         const days = planFromRecipes([pool[0], pool[5]], rules, alwaysFirst);
         expect(days[0].dishes).toHaveLength(2);
         expect(days[1].dishes).toHaveLength(0);
+    });
+});
+
+// ── 第 13 課：換菜 ──
+// 把料理變成菜單上的一道菜（測試用，只填需要的欄位）
+function dishOf(recipe: Recipe): Dish {
+    return { id: recipe.id, name: recipe.name, type: recipe.type, challenge: false, minutes: recipe.minutes, ingredients: [] };
+}
+// 一週只排了週日：蔥爆牛肉（主菜）＋炒高麗菜（蔬菜）
+const beef = dishOf(pool[0]);
+const cabbage = dishOf(pool[5]);
+const week: Day[] = [{ key: "sun", portion: "four", dishes: [beef, cabbage] }];
+const names = (recipes: Recipe[]) => recipes.map((r) => r.name);
+
+describe("suggestSwaps", () => {
+    it("主菜只會換成主菜", () => {
+        const result = suggestSwaps(pool, week, beef, rules, alwaysFirst);
+        expect(result.length).toBeGreaterThan(0);
+        for (const r of result) expect(["肉", "海鮮"]).toContain(r.type);
+    });
+
+    it("蔬菜只會換成蔬菜", () => {
+        const result = suggestSwaps(pool, week, cabbage, rules, alwaysFirst);
+        expect(result.length).toBeGreaterThan(0);
+        for (const r of result) expect(r.type).toBe("菜");
+    });
+
+    it("這週已經有的菜不會出現", () => {
+        const result = names(suggestSwaps(pool, week, beef, rules, alwaysFirst));
+        expect(result).not.toContain("蔥爆牛肉");
+        expect(result).toContain("三杯雞"); // 對照組：還沒排的主菜會出現
+    });
+
+    it("不吃的食材不會出現", () => {
+        const result = names(suggestSwaps(pool, week, beef, { ...rules, dislikes: ["茄子"] }, alwaysFirst));
+        expect(result).not.toContain("茄汁豬排");
+        expect(result).toContain("照燒雞腿"); // 對照組：空出來的位置由下一道補上
+    });
+
+    it("最多給 3 道", () => {
+        expect(suggestSwaps(pool, week, beef, rules, alwaysFirst)).toHaveLength(3); // 有 4 道可選，只給 3 道
+    });
+
+    it("候選不夠時，有幾道給幾道", () => {
+        expect(suggestSwaps([pool[0], pool[1]], week, beef, rules, alwaysFirst)).toHaveLength(1);
     });
 });

@@ -26,6 +26,7 @@
 | `/login` | `app/login/page.tsx` | 登入：輸入 Email 收 8 位數驗證碼 |
 | `/` | `app/page.tsx` | Menu 主頁：沒菜單顯示 Create，有菜單顯示四張 DayCard |
 | `/plan` | `app/plan/page.tsx` | 01-2：排好後先在這裡調整，按 Shopping 才算確定 |
+| `/plan/swap` | `app/plan/swap/page.tsx` | 01-2 換菜：網址長這樣 /plan/swap?day=thu&dish=abc123 讀出「哪一天的哪道菜」→ 挑 3 道候選 → 按「換這道」就呼叫 swapDish |
 | `/recipes` | `app/recipes/page.tsx` | My Recipes：收藏的食譜（即將推出） |
 | `/settings` | `app/settings/page.tsx` | Setting：登入帳號、登出 |
 | `/shop` | `app/shop/page.tsx` | Shopping：確定好的菜單 → 按類別分組的採買清單 |
@@ -40,6 +41,7 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 |---|---|---|
 | `createWeek` | Create／Regenerate：排一份新菜單 → 存起來（還沒確定）→ 到 01-2 調整 | `app/page`、`app/plan/page` |
 | `setPortion` | 01-2 改某一天的份量（四人份／兩人份／不煮） | `app/plan/page` |
+| `swapDish` | 01-2 換菜：把某一天的某道菜，換成料理庫裡的另一道 | `app/plan/swap/page` |
 | `confirm` | 按下 Shopping：確定菜單 → 到採買清單 | `app/plan/page` |
 
 ## 共用外框與守門員
@@ -80,7 +82,7 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
-| `PageHeader` | 每一頁最上面的英文大標題（Menu、Shopping…） | `app/history/page`、`app/page`、`app/plan/page`、`app/recipes/page`、`app/settings/page`、`app/shop/page` |
+| `PageHeader` | 每一頁最上面的英文大標題（Menu、Shopping…） | `app/history/page`、`app/page`、`app/plan/page`、`app/plan/swap/page`、`app/recipes/page`、`app/settings/page`、`app/shop/page` |
 
 ### `components/ShopItem.tsx`
 
@@ -108,12 +110,12 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
-| 型別 `DayKey` | 四個煮飯日：週日、一、二、四 | `app/actions`、`lib/plan` |
+| 型別 `DayKey` | 四個煮飯日：週日、一、二、四 | `app/actions`、`app/plan/page`、`lib/plan` |
 | 型別 `Portion` | 份量：四人份、兩人份、不煮 | `app/actions`、`app/plan/page` |
 | 型別 `Group` | 食材分類（採買清單照這個分組） | `lib/shopping` |
 | 型別 `Ingredient` | 一樣食材 | （只在這個檔案裡用） |
 | 型別 `Dish` 🧪 | 菜單上的一道菜 | `app/plan/page`、`components/DishCard`、`lib/plan` |
-| 型別 `Day` | 菜單上的一天 | `app/shop/page`、`components/DayCard`、`lib/plan`、`lib/weeks` |
+| 型別 `Day` 🧪 | 菜單上的一天 | `app/shop/page`、`components/DayCard`、`lib/plan`、`lib/weeks` |
 | 型別 `Week` 🧪 | 一週菜單 | `lib/sample`、`lib/shopping` |
 | 型別 `ShoppingItem` | 採買清單上的一列 | `components/ShopItem`、`lib/shopping` |
 | 型別 `Season` | 四季（料理有標當季的話，排菜時會用到） | `lib/season` |
@@ -128,7 +130,7 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
-| `loadRecipes` | 從 Supabase 讀出整個料理資料庫（伺服器端用） | `app/actions` |
+| `loadRecipes` | 從 Supabase 讀出整個料理資料庫（伺服器端用） | `app/actions`、`app/plan/swap/page` |
 
 ### `lib/supabase/client.ts`
 
@@ -147,7 +149,7 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
 | 型別 `SavedWeek` | 資料庫裡的一週：菜單 + 確定了沒 | （只在這個檔案裡用） |
-| `loadWeek` | 讀出某一週（用那週的週日日期 start 來找）的菜單；還沒排過就回傳 null RLS 會自動只給「自己的」菜單，所以這裡不用寫 user_id | `app/actions`、`app/page`、`app/plan/page`、`app/shop/page` |
+| `loadWeek` | 讀出某一週（用那週的週日日期 start 來找）的菜單；還沒排過就回傳 null RLS 會自動只給「自己的」菜單，所以這裡不用寫 user_id | `app/actions`、`app/page`、`app/plan/page`、`app/plan/swap/page`、`app/shop/page` |
 | `saveWeek` | 存一份新排好的菜單（還沒確定）；同一週已經有了就覆蓋 | `app/actions` |
 | `updateDays` | 只改菜單內容（例如改份量），不動「確定了沒」 | `app/actions` |
 | `confirmWeek` | 按下 Shopping：確定這週的菜單 | `app/actions` |
@@ -161,7 +163,9 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
 | `isAllowed` 🧪 | 這道菜符不符合排菜單的條件？三條規則都過了才回傳 true | （只在這個檔案裡用） |
+| `toDish` | 資料庫的一道料理（Recipe）→ 菜單上的一道菜（Dish） | `app/actions` |
 | `planFromRecipes` 🧪 | 從料理資料庫排出一週四天的菜：每天一道主菜（肉或海鮮）＋一道蔬菜 random 平常用 Math.random；測試時換成 alwaysFirst，結果才固定、能檢查 | `app/actions` |
+| `suggestSwaps` 🧪 | 換菜時的候選：同一類、能排、這週還沒有的菜，最多 count 道 | `app/plan/swap/page` |
 
 ### `lib/sample.ts`
 
@@ -173,7 +177,7 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
-| `currentSeason` 🧪 | 現在是什麼季節？3～5 春、6～8 夏、9～11 秋、12～2 冬 date 沒有傳的話，就用「現在」 | `app/actions` |
+| `currentSeason` 🧪 | 現在是什麼季節？3～5 春、6～8 夏、9～11 秋、12～2 冬 date 沒有傳的話，就用「現在」 | `app/actions`、`app/plan/swap/page` |
 
 ### `lib/shopping.ts` 🧪
 
@@ -188,7 +192,7 @@ Server Action：在伺服器上把好幾個工具串成一整套流程。
 | 名稱 | 說明 | 被誰用 |
 |---|---|---|
 | `addDays` | 往後（正數）或往前（負數）加幾天 例如 addDays("2026-11-27", 2) → "2026-11-29"、addDays("2026-11-26", -4) → "2026-11-22" | （只在這個檔案裡用） |
-| `homeWeekStart` 🧪 | 主畫面要顯示哪一週？回傳那一週的週日 週日～週四 → 本週；週五、週六 → 下週 | `app/actions`、`app/page`、`app/plan/page`、`app/shop/page` |
+| `homeWeekStart` 🧪 | 主畫面要顯示哪一週？回傳那一週的週日 週日～週四 → 本週；週五、週六 → 下週 | `app/actions`、`app/page`、`app/plan/page`、`app/plan/swap/page`、`app/shop/page` |
 | `dayDate` 🧪 | 某一天的日期，例如 dayDate("2026-11-29", "thu") → "12/3" | `app/page`、`app/plan/page` |
 | `weekRange` 🧪 | 一週的範圍，例如 weekRange("2026-11-29") → "11/29 – 12/3" | `app/page`、`app/plan/page`、`app/shop/page` |
 | `weekLabel` 🧪 | 主畫面的標題：週五、週六顯示的是下週 | `app/page`、`app/plan/page`、`app/shop/page` |

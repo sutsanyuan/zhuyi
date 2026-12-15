@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { confirm, createWeek, setPortion } from "@/app/actions";
 import { PageHeader } from "@/components/PageHeader";
 import { PANTRY, buildShoppingList } from "@/lib/shopping";
-import type { Dish, Portion } from "@/lib/types";
+import type { DayKey, Dish, Portion } from "@/lib/types";
 import { dayDate, homeWeekStart, weekLabel, weekRange } from "@/lib/week";
 import { loadWeek } from "@/lib/weeks";
 
@@ -55,7 +56,7 @@ export default async function PlanPage() {
                         {day.portion === "off" ? (
                             <p className="rounded bg-surface px-4 py-3 text-sm text-muted">這天不煮，菜不會列入採買清單。</p>
                         ) : (
-                            day.dishes.map((dish) => <DishRow key={dish.id} dish={dish} />)
+                            day.dishes.map((dish) => <DishRow key={dish.id} dish={dish} dayKey={day.key} />)
                         )}
                     </section>
                 ))}
@@ -81,24 +82,33 @@ export default async function PlanPage() {
     );
 }
 
-// 一道菜：類型、菜名、挑戰、前三樣食材
-function DishRow({ dish }: { dish: Dish }) {
+// 一道菜：類型、菜名、挑戰、前三樣食材，右邊 ⇄ 連到換菜頁
+function DishRow({ dish, dayKey }: { dish: Dish; dayKey: DayKey }) {
     const meat = dish.type === "肉" || dish.type === "海鮮";
     return (
-        <div className="rounded bg-surface px-3 py-3.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`rounded-full px-1.5 text-[11px] font-bold ${meat ? "bg-ink text-bg" : "bg-sunk text-muted"}`}>
-                    {dish.type}
-                </span>
-                <span className="font-bold">{dish.name}</span>
-                {dish.challenge && <span className="rounded bg-tag-bg px-1.5 text-xs text-tag-ink">挑戰</span>}
+        <div className="flex items-center gap-3 rounded bg-surface px-3 py-3.5">
+            <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`rounded-full px-1.5 text-[11px] font-bold ${meat ? "bg-ink text-bg" : "bg-sunk text-muted"}`}>
+                        {dish.type}
+                    </span>
+                    <span className="font-bold">{dish.name}</span>
+                    {dish.challenge && <span className="rounded bg-tag-bg px-1.5 text-xs text-tag-ink">挑戰</span>}
+                </div>
+                <p className="mt-1 text-[13px] text-muted">
+                    {dish.ingredients
+                        .slice(0, 3)
+                        .map((ing) => ing.name)
+                        .join("、")}
+                </p>
             </div>
-            <p className="mt-1 text-[13px] text-muted">
-                {dish.ingredients
-                    .slice(0, 3)
-                    .map((ing) => ing.name)
-                    .join("、")}
-            </p>
+            <Link
+                href={`/plan/swap?day=${dayKey}&dish=${dish.id}`}
+                aria-label={`換掉${dish.name}`}
+                className="rounded px-2 py-1 text-lg text-muted"
+            >
+                ⇄
+            </Link>
         </div>
     );
 }
