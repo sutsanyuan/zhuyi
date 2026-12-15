@@ -78,7 +78,7 @@ export function planFromRecipes(
     return DAY_KEYS.map((key) => {
         const main = pickOne(["肉", "海鮮"]);
         const veg = pickOne(["菜"]);
-        const dishes = [main, veg].filter((r) => r !== null).map((r) => toDish(r, key));
+        const dishes = [main, veg].filter((r): r is Recipe => r !== null).map((r) => toDish(r, key));
         return { key, portion: "four", dishes };
     });
 }

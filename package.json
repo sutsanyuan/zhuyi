@@ -3,13 +3,15 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
+        "predev": "npm run map",
         "dev": "next dev --turbopack",
         "build": "next build --turbopack",
         "start": "next start",
         "lint": "eslint . --max-warnings=0",
         "typecheck": "tsc --noEmit",
         "test": "vitest",
-        "test:run": "vitest run"
+        "test:run": "vitest run",
+        "map": "node scripts/project-map.mjs"
     },
     "dependencies": {
         "@supabase/ssr": "^0.12.7",

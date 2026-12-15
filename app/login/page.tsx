@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const CODE_LENGTH = 8;
 
+// 登入：輸入 Email 收 8 位數驗證碼
 export default function LoginPage() {
     const supabase = createClient();
     const router = useRouter();

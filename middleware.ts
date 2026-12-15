@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// 守門員：沒登入的人送去 /login
 export async function middleware(request: NextRequest) {
     let response = NextResponse.next({ request });
 

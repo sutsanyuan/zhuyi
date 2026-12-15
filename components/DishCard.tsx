@@ -1,6 +1,7 @@
 import type { Dish } from "@/lib/types";
 // 這個元件收到的資料（props）
 type Props = { dish: Dish };
+// 第 3 課做的菜卡（目前沒用到）
 export function DishCard({ dish }: Props) {
     // 只顯示前 3 樣食材
     const preview = dish.ingredients

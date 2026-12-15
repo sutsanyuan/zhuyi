@@ -7,6 +7,7 @@ import { loadWeek } from "@/lib/weeks";
 import type { Day } from "@/lib/types";
 
 
+// Shopping：確定好的菜單 → 按類別分組的採買清單
 export default async function ShopPage() {
     const start = homeWeekStart();
     const week = await loadWeek(start);

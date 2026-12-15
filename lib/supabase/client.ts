@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 
+// 瀏覽器用的 Supabase 連線（Client 元件用）
 export function createClient() {
     return createBrowserClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,

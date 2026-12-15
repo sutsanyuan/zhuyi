@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { SignOutButton } from "@/components/SignOutButton";
 import { createClient } from "@/lib/supabase/server";
 
+// Setting：登入帳號、登出
 export default async function SettingsPage() {
     const supabase = await createClient();
     const {
