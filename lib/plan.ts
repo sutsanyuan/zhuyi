@@ -34,7 +34,7 @@ export function isAllowed(recipe: Recipe, rules: PlanRules): boolean {
 const DAY_KEYS: DayKey[] = ["sun", "mon", "tue", "thu"];
 
 // 資料庫的一道料理（Recipe）→ 菜單上的一道菜（Dish）
-function toDish(recipe: Recipe, day: DayKey): Dish {
+export function toDish(recipe: Recipe, day: DayKey): Dish {
     return {
         id: recipe.id,
         name: recipe.name,
@@ -78,7 +78,50 @@ export function planFromRecipes(
     return DAY_KEYS.map((key) => {
         const main = pickOne(["肉", "海鮮"]);
         const veg = pickOne(["菜"]);
-        const dishes = [main, veg].filter((r): r is Recipe => r !== null).map((r) => toDish(r, key));
+        const dishes = [main, veg]
+            .filter((r): r is Recipe => r !== null)
+            .map((r) => toDish(r, key));
         return { key, portion: "four", dishes };
     });
+}
+
+// ════════════ 第 13 課：換菜 ════════════
+
+// 菜的類別：主菜、蔬菜、配菜。換菜時只會換成同一類
+function categoryOf(type: Recipe["type"]): "main" | "veg" | "side" {
+    if (type === "肉" || type === "海鮮") return "main";
+    if (type === "菜") return "veg";
+    return "side";
+}
+
+// 換菜時的候選：同一類、能排、這週還沒有的菜，最多 count 道
+export function suggestSwaps(
+    recipes: Recipe[],
+    days: Day[],
+    dish: Dish,
+    rules: PlanRules,
+    random: () => number = Math.random,
+    count = 3
+): Recipe[] {
+    // 這週已經排了哪些菜（用菜名記）
+    const inWeek = new Set(days.flatMap((day) => day.dishes.map((d) => d.name)));
+
+    // TODO：找出候選的菜。三個條件都要成立：
+    //   (1) 跟要換掉的那道菜同一類　提示：categoryOf(r.type) === categoryOf(dish.type)
+    //   (2) 這週還沒有這道菜　　　　提示：inWeek.has(r.name) 是「已經有了」，前面加 ! 變成「還沒有」
+    //   (3) 能排（不吃的、最近吃過、不當季都不行）　提示：你第 9 課寫的 isAllowed(r, rules)
+    const candidates = recipes.filter(
+        (r) =>
+            categoryOf(r.type) === categoryOf(dish.type) &&
+            !inWeek.has(r.name) &&
+            isAllowed(r, rules)
+    );
+
+    // 隨機挑 count 道；挑到的從候選拿出來，就不會重複
+    const picked: Recipe[] = [];
+    while (picked.length < count && candidates.length > 0) {
+        const i = Math.floor(random() * candidates.length);
+        picked.push(candidates.splice(i, 1)[0]);
+    }
+    return picked;
 }
