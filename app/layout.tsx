@@ -17,8 +17,19 @@ const notoTC = Noto_Sans_TC({
 });
 
 export const metadata: Metadata = {
+    // 正式網址：讓 app/opengraph-image.png 變成完整網址，分享連結時才抓得到圖
+    metadataBase: new URL("https://zhuyi-rho.vercel.app"),
     title: "貓有煮意",
     description: "每週備餐：四天晚餐和隔天便當，一次排好。",
+    // 分享到 LINE、Facebook、Slack 時顯示的標題和說明（圖片由 app/opengraph-image.png 自動加上）
+    openGraph: {
+        title: "貓有煮意 MEOW!DEA",
+        description: "一週四天晚餐＋隔天便當，排菜、換菜、採買清單一次搞定。",
+        siteName: "貓有煮意",
+        locale: "zh_TW",
+        type: "website",
+    },
+    twitter: { card: "summary_large_image" },
 };
 
 // 所有頁面共用的外框：字體、底部分頁
