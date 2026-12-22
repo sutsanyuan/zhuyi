@@ -37,6 +37,20 @@ export default function LoginPage() {
         else router.push("/");
     }
 
+    // 免登入試用：Supabase 幫這位訪客建一個暫時的匿名帳號
+    // 匿名帳號也有自己的 auth.uid()，所以 RLS 照樣只讓他看到自己的菜單
+    async function tryDemo() {
+        setBusy(true);
+        setError(null);
+        const { error } = await supabase.auth.signInAnonymously();
+        setBusy(false);
+        if (error) setError(error.message);
+        else {
+            router.push("/");
+            router.refresh();
+        }
+    }
+
     return (
         <main className="mx-auto max-w-sm p-6">
             <h1 className="font-display text-2xl">登入貓有煮意</h1>
@@ -87,6 +101,19 @@ export default function LoginPage() {
                     </button>
                 </form>
             )}
+
+            {/* 給看作品集的人：不用 Email 就能進去試 */}
+            <div className="mt-8 flex flex-col gap-2 border-t border-line pt-6">
+                <button
+                    type="button"
+                    onClick={tryDemo}
+                    disabled={busy}
+                    className="rounded-lg border border-accent px-3 py-2 text-accent disabled:opacity-50">
+                    免登入試用 Demo
+                </button>
+                <p className="text-sm text-muted">不用 Email。會建立一個暫時的訪客帳號，菜單只有你看得到。</p>
+            </div>
+
             {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
         </main>
     );
