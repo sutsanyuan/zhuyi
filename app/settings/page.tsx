@@ -15,7 +15,8 @@ export default async function SettingsPage() {
             <section className="flex items-center justify-between bg-surface p-5">
                 <div>
                     <p className="text-sm text-muted">登入帳號</p>
-                    <p>{user?.email}</p>
+                    {/* 匿名帳號沒有 email，改顯示訪客模式 */}
+                    <p>{user?.is_anonymous ? "訪客模式（Demo）" : user?.email}</p>
                 </div>
                 <SignOutButton />
             </section>

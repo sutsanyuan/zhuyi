@@ -1,6 +1,6 @@
 # 貓有煮意 MEOW!DEA — Weekly Meal Planner
 
-**Live:** https://zhuyi-rho.vercel.app
+**Live:** https://zhuyi-rho.vercel.app — click **免登入試用 Demo** on the login page to try it without an email.
 
 A meal-planning web app built for a real user: my friend Sherry, who cooks four dinners a week and packs the leftovers as next-day lunchboxes. Every Sunday she had to decide what to cook, check what's in season, and write a shopping list by hand.
 
